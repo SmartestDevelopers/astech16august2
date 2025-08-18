@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\FreelancerApplication;
+use App\Models\Freelancer;
 use App\FreelancerPortfolio;
 use App\FreelancerReview;
 use App\FreelancerEarning;
@@ -23,7 +24,7 @@ class FreelancerController extends Controller
         $freelancer = session('freelancer_user');
         
         // Refresh freelancer data from database
-        $freelancer = FreelancerApplication::find($freelancer->id);
+        $freelancer = Freelancer::find($freelancer->id);
         session(['freelancer_user' => $freelancer]);
 
         // Get some dashboard stats
@@ -45,7 +46,7 @@ class FreelancerController extends Controller
         $freelancer = session('freelancer_user');
         
         // Refresh freelancer data from database
-        $freelancer = FreelancerApplication::find($freelancer->id);
+        $freelancer = Freelancer::find($freelancer->id);
         session(['freelancer_user' => $freelancer]);
 
         return view('freelancer.profile', compact('freelancer'));
@@ -57,7 +58,7 @@ class FreelancerController extends Controller
     public function updateProfile(Request $request)
     {
         $freelancer = session('freelancer_user');
-        $freelancerModel = FreelancerApplication::find($freelancer->id);
+        $freelancerModel = Freelancer::find($freelancer->id);
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -102,7 +103,7 @@ class FreelancerController extends Controller
         $freelancer = session('freelancer_user');
         
         // Refresh freelancer data from database
-        $freelancer = FreelancerApplication::find($freelancer->id);
+        $freelancer = Freelancer::find($freelancer->id);
         session(['freelancer_user' => $freelancer]);
 
         // Common skills suggestions
@@ -125,7 +126,7 @@ class FreelancerController extends Controller
     public function updateSkills(Request $request)
     {
         $freelancer = session('freelancer_user');
-        $freelancerModel = FreelancerApplication::find($freelancer->id);
+        $freelancerModel = Freelancer::find($freelancer->id);
 
         $request->validate([
             'skills' => 'array|max:50',
@@ -158,7 +159,7 @@ class FreelancerController extends Controller
     public function removeSkill($skillIndex)
     {
         $freelancer = session('freelancer_user');
-        $freelancerModel = FreelancerApplication::find($freelancer->id);
+        $freelancerModel = Freelancer::find($freelancer->id);
 
         $skills = $freelancerModel->skills ?? [];
         
@@ -192,7 +193,7 @@ class FreelancerController extends Controller
         $freelancer = session('freelancer_user');
         
         // Refresh freelancer data from database
-        $freelancer = FreelancerApplication::find($freelancer->id);
+        $freelancer = Freelancer::find($freelancer->id);
         session(['freelancer_user' => $freelancer]);
 
         return view('freelancer.settings', compact('freelancer'));
@@ -204,7 +205,7 @@ class FreelancerController extends Controller
     public function updateSettings(Request $request)
     {
         $freelancer = session('freelancer_user');
-        $freelancerModel = FreelancerApplication::find($freelancer->id);
+        $freelancerModel = Freelancer::find($freelancer->id);
 
         if ($request->has('change_password')) {
             $request->validate([

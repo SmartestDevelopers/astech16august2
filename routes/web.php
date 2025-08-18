@@ -314,9 +314,7 @@ Route::get('/client-dashboard', function() {
     return view('community.client-dashboard');
 })->name('client.dashboard');
 
-Route::get('/mentor-dashboard', function() {
-    return view('community.mentor-dashboard');
-})->name('mentor.dashboard');
+// Mentor dashboard moved to protected route section
 
 // Checkout routes for courses and services
 Route::prefix('checkout')->name('checkout.')->group(function () {

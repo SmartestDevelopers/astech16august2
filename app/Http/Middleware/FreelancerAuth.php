@@ -21,12 +21,12 @@ class FreelancerAuth
                              ->with('error', 'Please login to access your freelancer dashboard.');
         }
 
-        // Check if freelancer is still active/approved
+        // Check if freelancer is still active
         $freelancer = session('freelancer_user');
-        if ($freelancer->status !== 'approved') {
+        if (!$freelancer->is_active) {
             session()->forget('freelancer_user');
             return redirect()->route('freelancer.login')
-                             ->with('error', 'Your account is not approved or has been suspended.');
+                             ->with('error', 'Your account has been suspended.');
         }
 
         return $next($request);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\ClientApplication;
+use App\Client;
 use App\Project;
 use App\ProjectApplication;
 use App\ProjectMilestone;
@@ -22,7 +23,7 @@ class ClientController extends Controller
         $client = session('client_user');
         
         // Refresh client data from database
-        $client = ClientApplication::find($client->id);
+        $client = Client::find($client->id);
         session(['client_user' => $client]);
 
         // Get dashboard stats
@@ -219,7 +220,7 @@ class ClientController extends Controller
 
         ProjectMessage::create([
             'project_id' => $project->id,
-            'sender_type' => 'App\\ClientApplication',
+            'sender_type' => 'App\\Client',
             'sender_id' => $client->id,
             'message' => $request->message,
         ]);
@@ -236,7 +237,7 @@ class ClientController extends Controller
         $client = session('client_user');
         
         // Refresh client data from database
-        $client = ClientApplication::find($client->id);
+        $client = Client::find($client->id);
         session(['client_user' => $client]);
 
         return view('client.profile', compact('client'));
@@ -248,7 +249,7 @@ class ClientController extends Controller
     public function updateProfile(Request $request)
     {
         $client = session('client_user');
-        $clientModel = ClientApplication::find($client->id);
+        $clientModel = Client::find($client->id);
 
         $request->validate([
             'name' => 'required|string|max:255',

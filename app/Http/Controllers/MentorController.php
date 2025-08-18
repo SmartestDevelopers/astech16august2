@@ -17,10 +17,14 @@ class MentorController extends Controller
     public function dashboard()
     {
         $mentor = session('mentor_user');
-        $mentorObj = Mentor::find($mentor['id']);
+        
+        // Refresh mentor data from database
+        $mentorObj = Mentor::find($mentor->id);
+        session(['mentor_user' => $mentorObj]);
+        
         $courses = $mentorObj->courses()->latest()->limit(5)->get();
-        $totalStudents = $mentorObj->courses()->withCount('students')->get()->sum('students_count');
-        $totalCourses = $mentorObj->courses()->count();
+        $totalStudents = $mentorObj->courses()->withCount('students')->get()->sum('students_count') ?? 0;
+        $totalCourses = $mentorObj->courses()->count() ?? 0;
         $recentEnrollments = $mentorObj->courses()
             ->join('course_student_enrollments', 'courses.id', '=', 'course_student_enrollments.course_id')
             ->join('students', 'course_student_enrollments.student_id', '=', 'students.id')
@@ -34,8 +38,9 @@ class MentorController extends Controller
 
     public function courses()
     {
-        $mentor = Mentor::find(session('mentor_user')['id']);
-        $courses = $mentor->courses()->with(['students', 'category'])->paginate(10);
+        $mentor = session('mentor_user');
+        $mentorObj = Mentor::find($mentor->id);
+        $courses = $mentorObj->courses()->with(['students', 'category'])->paginate(10);
         
         return view('mentor.courses.index', compact('courses'));
     }
@@ -63,7 +68,7 @@ class MentorController extends Controller
         ]);
 
         $data = $request->all();
-        $data['mentor_id'] = session('mentor_user')['id'];
+        $data['mentor_id'] = session('mentor_user')->id;
         $data['slug'] = \Str::slug($request->title) . '-' . time();
         $data['status'] = 'active';
 
@@ -78,7 +83,7 @@ class MentorController extends Controller
 
     public function editCourse(Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -88,7 +93,7 @@ class MentorController extends Controller
 
     public function updateCourse(Request $request, Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
 
@@ -119,7 +124,7 @@ class MentorController extends Controller
 
     public function deleteCourse(Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -129,7 +134,7 @@ class MentorController extends Controller
 
     public function courseStudents(Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -156,7 +161,7 @@ class MentorController extends Controller
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $mentor = Mentor::find(session('mentor_user')['id']);
+        $mentor = Mentor::find(session('mentor_user')->id);
         
         $data = $request->only([
             'name', 'phone', 'bio', 'expertise', 'experience_years', 'hourly_rate'
@@ -168,7 +173,7 @@ class MentorController extends Controller
 
         $mentor->update($data);
         
-        session(['mentor_user' => $mentor->toArray()]);
+        session(['mentor_user' => $mentor]);
         
         return redirect()->back()->with('success', 'Profile updated successfully!');
     }
@@ -178,7 +183,7 @@ class MentorController extends Controller
      */
     public function courseLessons(Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -194,7 +199,7 @@ class MentorController extends Controller
      */
     public function createLesson(Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -206,7 +211,7 @@ class MentorController extends Controller
      */
     public function storeLesson(Request $request, Course $course)
     {
-        if ($course->mentor_id !== session('mentor_user')['id']) {
+        if ($course->mentor_id !== session('mentor_user')->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -246,7 +251,7 @@ class MentorController extends Controller
      */
     public function editLesson(Course $course, CourseLesson $lesson)
     {
-        if ($course->mentor_id !== session('mentor_user')['id'] || $lesson->course_id !== $course->id) {
+        if ($course->mentor_id !== session('mentor_user')->id || $lesson->course_id !== $course->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -258,7 +263,7 @@ class MentorController extends Controller
      */
     public function updateLesson(Request $request, Course $course, CourseLesson $lesson)
     {
-        if ($course->mentor_id !== session('mentor_user')['id'] || $lesson->course_id !== $course->id) {
+        if ($course->mentor_id !== session('mentor_user')->id || $lesson->course_id !== $course->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -289,7 +294,7 @@ class MentorController extends Controller
      */
     public function deleteLesson(Course $course, CourseLesson $lesson)
     {
-        if ($course->mentor_id !== session('mentor_user')['id'] || $lesson->course_id !== $course->id) {
+        if ($course->mentor_id !== session('mentor_user')->id || $lesson->course_id !== $course->id) {
             abort(403, 'Unauthorized');
         }
         
@@ -306,24 +311,24 @@ class MentorController extends Controller
     {
         $mentor = session('mentor_user');
         
-        $earnings = MentorEarning::where('mentor_id', $mentor['id'])
+        $earnings = MentorEarning::where('mentor_id', $mentor->id)
                                 ->with(['course', 'student'])
                                 ->orderBy('earned_at', 'desc')
                                 ->paginate(20);
         
-        $totalEarnings = MentorEarning::where('mentor_id', $mentor['id'])
+        $totalEarnings = MentorEarning::where('mentor_id', $mentor->id)
                                      ->completed()
                                      ->sum('net_amount');
         
-        $pendingEarnings = MentorEarning::where('mentor_id', $mentor['id'])
+        $pendingEarnings = MentorEarning::where('mentor_id', $mentor->id)
                                        ->pending()
                                        ->sum('net_amount');
         
-        $withdrawnEarnings = MentorEarning::where('mentor_id', $mentor['id'])
+        $withdrawnEarnings = MentorEarning::where('mentor_id', $mentor->id)
                                           ->where('status', 'withdrawn')
                                           ->sum('net_amount');
         
-        $monthlySales = MentorEarning::where('mentor_id', $mentor['id'])
+        $monthlySales = MentorEarning::where('mentor_id', $mentor->id)
                                     ->completed()
                                     ->whereMonth('earned_at', now()->month)
                                     ->sum('net_amount');
@@ -345,7 +350,7 @@ class MentorController extends Controller
     public function students()
     {
         $mentor = session('mentor_user');
-        $mentorObj = Mentor::find($mentor['id']);
+        $mentorObj = Mentor::find($mentor->id);
         
         // Get all courses with their students
         $courses = $mentorObj->courses()

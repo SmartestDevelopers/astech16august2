@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Service;
-use App\Models\BlogPost;
-use App\Models\MembershipPlan;
-use App\Models\Faq;
+use App\Service;
+use App\ServiceCategory; 
+use App\BlogPost;
+use App\MembershipPlan;
+use App\Faq;
 use App\Models\Freelancer;
-use App\Models\Mentor;
-use App\Models\Client;
-use App\Models\CharityProgram;
-use App\Models\SeoPage;
-use App\Models\Course;
-use App\Models\Category;
-use App\Models\Instructor;
+use App\Mentor;
+use App\Client;
+use App\CharityProgram;
+use App\SeoPage;
+use App\Course;
+use App\Category;
+use App\Instructor;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller

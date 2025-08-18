@@ -23,7 +23,7 @@ class CreateMentorsTable extends Migration
             $table->text('bio');
             $table->string('profile_image')->nullable();
             $table->json('expertise_areas'); // array of expertise areas
-            $table->integer('experience_years');
+            $table->string('experience_years');
             $table->string('location');
             $table->boolean('available_remote')->default(true);
             $table->json('available_time_slots')->nullable(); // available times for mentoring
